@@ -78,8 +78,8 @@
 Лагранжиан:
 \begin{equation}\begin{split}
 \mathcal{L}(x_1,x_2,&\ldots,u_0,u_1,\ldots) =\\
-&\sum_{t=0}^{\infty}\beta^t f^0(x_t,u_t) + \beta^t \langle \lambda_t ,[f(x_t,u_t)-x_{t+1}]\rangle, \end{split}\label{eq:Lagrangean}
-\end{equation} където $\langle \lambda_t ,[f(x_t,u_t)-x_{t+1}]\rangle = \sum_{i=1}^n \lambda_t^i [f^i(x_t,u_t)-x^i_{t+1}] $. \bigskip
+&\sum_{t=0}^{\infty}\beta^t \left[f^0(x_t,u_t) +  \lambda_t^{\top} \cdot [f(x_t,u_t)-x_{t+1}]\right], \end{split}\label{eq:Lagrangean}
+\end{equation} където $\lambda_t^{\top} \cdot [f(x_t,u_t)-x_{t+1}] = \sum_{i=1}^n \lambda_t^i [f^i(x_t,u_t)-x^i_{t+1}] $. \bigskip
 
 Необходими условия:
 \begin{equation}\begin{split}
@@ -109,11 +109,11 @@
 \begin{frame}\stepcounter{slidenum}
 \frametitle{Въвеждане на стохастичен елемент в задачата с явни управления (\arabic{slidenum})}
 \begin{itemize}
-\item Последователност на събитията в рамките на един период:\[ x_t \quad \rightarrow \quad u_t \quad \rightarrow \quad \epsilon_t \quad \Longrightarrow \quad x_{t+1}\quad \rightarrow \quad \cdots \] Т.е. когато вземаме решението не сме сигурни къде ще попаднем през следващия период.
-
-В някои източници пишат  $ x_{t+1}=f(x_t,u_t,\epsilon_{t+1}) $, за да подчертаят тази последователност.
+\item Последователност на събитията в рамките на един период:\[ x_t \quad \rightarrow \quad \epsilon_t \quad \rightarrow \quad u_t \quad   \Longrightarrow \quad x_{t+1}\quad \rightarrow \quad \cdots \] Т.е. когато вземаме решението знаем къде ще попаднем през следващия период.
+%
+%\item В някои източници се приема обратната конвенция, че шокът се реализира след избора на управление, и се пише $ x_{t+1}=f(x_t,u_t,\epsilon_{t+1}) $, за да се подчертае тази последователност.
 \item За разлика от детерминистичните задачи, тук решението не може да бъде предварително избрана траектория $ u^*_0, u^*_1, \ldots $ Например, не може в момент 0 да определим $ u_5 $, понеже не знаем колко ще бъде $ x_5 $ (то е случайно).
-\item Поради това оптималното поведение се задава като правило за реакция $ u_t=\mu(x_t) $, което е функция от състоянието $ x_t $ на системата. 
+\item Поради това оптималното поведение се задава като правило за реакция $ u_t=\mu(x_t,\epsilon_t) $, което е функция от състоянието $ x_t $ на системата и реализацията на шока $\epsilon_t$. 
 \end{itemize}
 \end{frame}
 
@@ -122,7 +122,7 @@
 \frametitle{Въвеждане на стохастичен елемент в задачата с явни управления (\arabic{slidenum})}
 \begin{itemize}
 \item При горната структура на модела реално се взема решение само за настоящия момент от времето.
-\item Всичко друго напред остава план, които може да не бъде осъществен.
+\item Всичко друго напред остава план, който може да не бъде осъществен.
 \item На следващата стъпка моделът се решава отново за новите начални условия.
 \item Това има следствия за прилагането на оператора за условно математическо очакване при пресмятането на необходими условия за оптималност.
 \end{itemize}
@@ -135,14 +135,16 @@
 \frametitle{Извеждане на необходими условия за оптималност
 (\arabic{slidenum})}\framesubtitle{Обща постановка
 (алгоритмично решение)} \textbf{Задача:}
-$$\max_{u_{s+t}}E_s\sum_{t=0}^\infty \beta^t f^0(x_{s+t},u_{s+t})$$ при
+$$\max_{ \{u_{s+t} \}_{t=0}^{\infty}}E_s\sum_{t=0}^\infty \beta^t f^0(x_{s+t},u_{s+t})$$ при
 условие
 $$x_{s+t+1}=f_{s+t}(x_{s+t},u_{s+t},\epsilon_{s+t}),\quad x_s\textrm{ --
 известно},$$ където $x_{s+t}\in \mathbb{R}^n$ и $u_{s+t}\in \mathbb{R}^m$.
 
-\textbf{Лагранжиан:} $$\mathcal{L}=E_s\sum_{t=0}^\infty \beta^t
-\left\{ f^0(x_{s+t},u_{s+t}) + \langle \lambda_{s+t},
-f_{s+t}(x_{s+t},u_{s+t},\epsilon_{s+t})-x_{s+t+1} \rangle \right\}$$
+\textbf{Лагранжиан:} $$\mathcal{L}^e=E_s\sum_{t=0}^\infty \beta^t
+\left\{ f^0(x_{s+t},u_{s+t}) +  \lambda_{s+t}^{\top} \cdot
+[f_{s+t}(x_{s+t},u_{s+t},\epsilon_{s+t})-x_{s+t+1}]  \right\}$$
+или
+$$\mathcal{L}^e=E_s \mathcal{L}$$
 
 \end{frame}
 
@@ -152,16 +154,14 @@ f_{s+t}(x_{s+t},u_{s+t},\epsilon_{s+t})-x_{s+t+1} \rangle \right\}$$
 (\arabic{slidenum})}\framesubtitle{Обща постановка
 (алгоритмично решение)} При определени условия (изпълнени за
 стандартни икономически задачи), решението удовлетворява
-$$\frac{\partial \mathcal{L}}{\partial u_{s+t}^i}=0,~i=1,\ldots,m; \quad \frac{\partial \mathcal{L}}{\partial x_{s+t+1}^j}=0,~j=1,\ldots,n,~\forall t \geq 0,\textrm{ т.е.} $$
-$$E_s
-\left\{ \frac{\partial}{\partial u_{s+t}^i}f^0(x_{s+t},u_{s+t}) + \sum_{k=1}^n \lambda^k_{s+t}
-\frac{\partial}{\partial u_{s+t}^i}f^k_{s+t}(x_{s+t},u_{s+t},\epsilon_{s+t}) \right\}=0,$$
+$$E_{s+t}\frac{\partial \mathcal{L}}{\partial u_{s+t}^i}=0,~i=1,\ldots,m; \quad E_{s+t}\frac{\partial \mathcal{L}}{\partial x_{s+t+1}^j}=0,~j=1,\ldots,n,~\forall t \geq 0, $$ т.е.
+$$\frac{\partial}{\partial u_{s+t}^i}f^0(x_{s+t},u_{s+t}) + \sum_{k=1}^n \lambda^k_{s+t}
+\frac{\partial}{\partial u_{s+t}^i}f^k_{s+t}(x_{s+t},u_{s+t},\epsilon_{s+t}) =0,$$
 \begin{equation*}
     \begin{split}
-\beta E_s
+\beta E_{s+t}
 \Biggl\{ & \frac{\partial}{\partial x_{s+t+1}^j} f^0(x_{s+t+1},u_{s+t+1}) + \\ &  \sum_{k=1}^n \lambda^k_{s+t+1}
-\frac{\partial}{\partial x_{s+t+1}^j}f^k_{s+t}(x_{s+t+1},u_{s+t+1},\epsilon_{s+t+1}) \Biggr\} =  E_s
-\left\{ \lambda_{s+t}^j \right\}
+\frac{\partial}{\partial x_{s+t+1}^j}f^k_{s+t+1}(x_{s+t+1},u_{s+t+1},\epsilon_{s+t+1}) \Biggr\} =   \lambda_{s+t}^j 
     \end{split}
 \end{equation*}
 \end{frame}
@@ -172,7 +172,6 @@ $$E_s
 \frametitle{Извеждане на необходими условия за оптималност (\arabic{slidenum})}
 \framesubtitle{Практически съвети и коментари}
 \begin{itemize}
-\item По-лесно е задачата да се напише за $ s=0 $. Стандартните задачи са инвариантни по времето и това не пречи.
 \item Удобно е да приложим оператора за очакването накрая, т.е. след диференцирането и последващите пресмятания.
 \item Диференцираме по всички управления за произволен момент $ t $ и по всички фазови променливи за момент $ t+1 $. Приравняваме на нула съответните изрази.
 \item При прилагане на оператора за условно очакване, той се прилага към момент $ t $.
@@ -198,7 +197,8 @@ $$E_s
 Формулировка:
 \[ \max_{\{C_t\}} E_0 \sum_{t=0}^{\infty}\beta^t \frac{C_t^{1-\sigma}}{1-\sigma} \]
 \[ A_{t+1}=(1+r)A_t + Y_t - C_t,~Y_t=\bar{Y}-\epsilon_t \]
-$ C_t $ -- потребление, $ A_t $ -- активи, $ Y_t $ -- доход, $ r $ -- лихвен процент \bigskip
+$ C_t > 0$ -- потребление, $ A_t $ -- активи, $ Y_t $ -- доход, $ r $ -- лихвен процент, $\sigma > 0$, (също $\sigma \ne 1$, като по конвенция $C^{1-\sigma}/(1-\sigma)$ се заменя с $\ln C$ за случая $\sigma = 1$)
+\bigskip
 
 Лагранжиан:\[ \mathcal{L} = \sum_{t=0}^{\infty}\beta^t \left\{\frac{C_t^{1-\sigma}}{1-\sigma}+\lambda_t \left[(1+r)A_t + Y_t - C_t - A_{t+1}\right] \right\} \]
 \end{frame}
@@ -276,7 +276,7 @@ $ C_t $ -- потребление, $ N_t $ -- количество труд (отработени часове), $ B_t $ 
 \[ A_{t+1}=(1+r)A_t+w(X_t)-P_t C_t -\xi Z_t^2,\quad w(X_t) = \bar{w}(X_t)+\epsilon_t \]
 \[ X_{t+1}  = X_t+Z_t \]
 
-Означенията са както преди, като в допълнение $ X_t $ е положението на икономическия агент в пространството (в случая реалната права), $ w(\cdot) $ е заплатата, зависеща от положението в пространството, $ \bar{w}(\cdot) $ е гладка функция, а променливата $ Z_t $ управлява скоростта на преместване в пространството. 
+Означенията са както преди, като в допълнение $ X_t $ е положението на икономическия агент в пространството (в случая реалната права), $ w(\cdot) $ е заплатата, зависеща от положението в пространството, $ \bar{w}(\cdot) $ е гладка функция, а променливата $ Z_t $ управлява скоростта на преместване в пространството. Изразът $\xi Z_t^2$, $\xi>0$, задава разходите за смяна на положението. 
 
 \medskip
 
